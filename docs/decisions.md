@@ -59,6 +59,26 @@ not exist yet. An existing branch is fast-forwarded, never force-updated.
   the browser will not decode, or a model that fails to load produces a warning
   and a bundle with frames and an empty transcript, rather than nothing.
 
+## The terminal path drives the app; it does not reimplement it
+
+`npm run process` (see the README) opens the real app in a browser and operates
+it. The alternative was a native pipeline — ffmpeg for frames, a native Whisper
+for speech — writing the same bundle format. That would be faster, and it would
+be a second implementation of scene-change detection, frame planning and
+segment cleanup, free to drift from the one phones run. A bundle should not
+depend on where it was made.
+
+Consequences accepted with that choice:
+
+- **It needs installed Google Chrome**, because Playwright's Chromium cannot
+  decode H.264 or AAC.
+- **Output folders are named after the recording**, not after the bundle. The
+  bundle name has minute resolution and a batch produces several per minute.
+  The validator is run on the ZIP, where the bundle's own folder name is intact.
+- **It defaults to `small.en`.** The app defaults to `tiny.en` for phones; a
+  laptop has the memory and the time, and narration full of product names is
+  where the small model earns its size.
+
 ## Not built, on purpose
 
 - **ffmpeg.wasm audio fallback.** Assumption A1 is unverified for MP4 on real

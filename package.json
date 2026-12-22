@@ -16,7 +16,9 @@
     "fixtures": "node scripts/make-fixture.mjs fixtures",
     "prespikes": "node scripts/copy-ort.mjs",
     "spikes": "tsx scripts/run-spikes.ts",
-    "check-pwa": "tsx scripts/check-pwa.ts"
+    "check-pwa": "tsx scripts/check-pwa.ts",
+    "preprocess": "node scripts/copy-ort.mjs",
+    "process": "tsx scripts/process.ts"
   },
   "dependencies": {
     "@huggingface/transformers": "^3.7.6",

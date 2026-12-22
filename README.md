@@ -24,6 +24,46 @@ never leaves the device**, there is no server and there is no account.
 Install [`repo-kit/`](repo-kit/) into the repository you are debugging so Claude
 knows how to read a bundle. See that folder's README.
 
+## From a terminal
+
+On a laptop, with the recordings already on disk, there is no reason to click
+through the page once per file. `npm run process` does it for you:
+
+```sh
+npm install
+npm run process -- --out bundles recordings/*.mp4
+```
+
+Run one batch at a time; the command serves the app on a fixed port.
+
+Each recording gets a folder under `--out` named after the recording, holding
+the same files a downloaded ZIP holds, already unzipped and already checked by
+the validator. The command exits non-zero if any recording produced no bundle
+or an invalid one, and it never overwrites a folder that is already there.
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `--out <dir>` | required | Where the bundle folders go |
+| `--model tiny.en\|base.en\|small.en` | `small.en` | Speech model. A laptop can afford the accurate one |
+| `--interval <sec>` | the app's (2) | Fixed frame sampling interval |
+| `--cap <n>` | the app's (120) | Most frames in one bundle |
+| `--headed` | off | Show the browser while it works |
+
+This is the app itself, not a second implementation: the command serves the
+app, opens it in a browser, hands each recording to the file picker and saves
+what **Download ZIP** would have saved. The run log is always included as
+`debug.log`.
+
+It needs **Google Chrome installed**. Playwright's bundled Chromium is built
+without the H.264 and AAC decoders, and those are what every phone recorder
+writes, so it refuses the recordings this tool exists for. The speech model is
+downloaded from the Hugging Face CDN on every run: the browser profile is
+thrown away when the command ends, so nothing is cached between runs.
+
+The folder is named after the recording rather than `repro-YYYY-MM-DD-HHMM`
+because that name is the minute the bundle was made, and a batch finishes
+several inside one minute. The bundle's own name is still in its `README.md`.
+
 ## What comes out
 
 ```
@@ -56,7 +96,8 @@ The full contract is in [docs/bundle-format.md](docs/bundle-format.md), and
 
 Sources for each of these, and what is verified versus assumed, are in
 [docs/spikes.md](docs/spikes.md). Settings, defaults and the choices behind them
-are in [docs/decisions.md](docs/decisions.md).
+are in [docs/decisions.md](docs/decisions.md). What real recordings have shown,
+including the problems still open, is in [docs/field-notes.md](docs/field-notes.md).
 
 ## Developing
 
@@ -70,6 +111,7 @@ npm run build          # dist/, a static site
 npm run fixtures       # synthetic recordings with known content (needs ffmpeg, espeak-ng)
 npm run spikes         # drives the real modules in a real browser, writes docs/spike-results.json
 npm run check-pwa      # offline reload and the share-target endpoint, against dist/
+npm run process -- --out <dir> <recording>...   # bundles from a terminal, see above
 ```
 
 `npm run spikes -- --headed` shows the browser. Add `--with-transcription` to
@@ -154,5 +196,6 @@ src/
   ui/         the interface
 public/sw.js  offline shell and the share-target endpoint
 spikes/       assumption checks that run against the real modules
+scripts/      the terminal driver (process.ts), the bundle validator, spike and PWA checks
 repo-kit/     files to install into the repository you are debugging
 ```
